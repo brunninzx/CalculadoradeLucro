@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ProfitCalc Pro - Calculadora de Lucro para Marketplaces</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        min-height: 100vh;
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: radial-gradient(circle at 10% 20%, rgba(10, 20, 40, 1) 0%, rgba(2, 8, 20, 1) 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    /* Efeito de partículas animadas no fundo */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+            radial-gradient(2px 2px at 20px 30px, #4ade80, rgba(0,0,0,0)),
+            radial-gradient(1px 1px at 80px 200px, #22c55e, rgba(0,0,0,0)),
+            radial-gradient(3px 3px at 160px 400px, #60a5fa, rgba(0,0,0,0));
+        background-repeat: no-repeat;
+        background-size: 200px 200px, 300px 300px, 250px 250px;
+        opacity: 0.15;
+        animation: floatParticles 20s infinite linear;
+        pointer-events: none;
+    }
+
+    @keyframes floatParticles {
+        0% { transform: translateY(0px) translateX(0px); }
+        100% { transform: translateY(-100px) translateX(30px); }
+    }
+
+    /* Container principal com efeito glassmorphism aprimorado */
+    .glass-card {
+        background: rgba(15, 25, 45, 0.65);
+        backdrop-filter: blur(16px) saturate(180%);
+        border-radius: 2rem;
+        border: 1px solid rgba(74, 222, 128, 0.2);
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(74, 222, 128, 0.1) inset;
+        width: 100%;
+        max-width: 480px;
+        padding: 1.8rem;
+        transition: all 0.3s ease;
+        animation: fadeSlideUp 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    @keyframes fadeSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Header com logos dos marketplaces */
+    .marketplace-header {
+        text-align: center;
+        margin-bottom: 1.8rem;
+    }
+
+    .logo-strip {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1.2rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+        padding: 0.5rem 0;
+    }
+
+    .market-logo {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(4px);
+        border-radius: 40px;
+        padding: 6px 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #e2e8f0;
+        border: 1px solid rgba(74, 222, 128, 0.2);
+        transition: all 0.25s ease;
+        cursor: default;
+    }
+
+    .market-logo:hover {
+        transform: translateY(-3px);
+        border-color: #4ade80;
+        background: rgba(74, 222, 128, 0.1);
+        box-shadow: 0 5px 12px rgba(74, 222, 128, 0.2);
+    }
+
+    .market-logo i {
+        font-size: 1.2rem;
+    }
+
+    /* Emojis e ícones temporários (simulando logos) */
+    .logo-icon {
+        font-size: 1.2rem;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+
+    h1 {
+        font-size: 1.7rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #FFFFFF, #86efac);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        letter-spacing: -0.3px;
+        margin-bottom: 0.3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .sub {
+        font-size: 0.75rem;
+        color: #94a3b8;
+        text-align: center;
+        letter-spacing: 0.3px;
+    }
+
+    /* Grupos de input modernos */
+    .input-group {
+        margin-bottom: 1.2rem;
+        position: relative;
+    }
+
+    .input-group label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #cbd5e1;
+        margin-bottom: 6px;
+    }
+
+    .input-group label i {
+        font-size: 1rem;
+    }
+
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .currency-symbol {
+        position: absolute;
+        left: 14px;
+        color: #86efac;
+        font-weight: 600;
+        font-size: 0.9rem;
+        pointer-events: none;
+    }
+
+    .percent-symbol {
+        position: absolute;
+        right: 14px;
+        color: #86efac;
+        font-weight: 600;
+        font-size: 0.9rem;
+        pointer-events: none;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px 16px 12px 32px;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(74, 222, 128, 0.3);
+        border-radius: 1rem;
+        font-size: 1rem;
+        font-weight: 500;
+        color: #f1f5f9;
+        transition: all 0.2s ease;
+        outline: none;
+        font-family: 'Inter', monospace;
+    }
+
+    input:focus {
+        border-color: #4ade80;
+        box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.2);
+        background: rgba(0, 0, 0, 0.6);
+        transform: scale(1.01);
+    }
+
+    input[type="number"] {
+        -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        opacity: 0.5;
+    }
+
+    /* Botão com efeito neon e microinteração */
+    .calc-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(105deg, #15803d, #22c55e);
+        border: none;
+        border-radius: 1.2rem;
+        font-size: 1rem;
+        font-weight: 700;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        margin-top: 12px;
+        box-shadow: 0 6px 14px rgba(34, 197, 94, 0.25);
+        letter-spacing: 0.3px;
+    }
+
+    .calc-btn:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(105deg, #16a34a, #4ade80);
+        box-shadow: 0 12px 25px rgba(34, 197, 94, 0.4);
+    }
+
+    .calc-btn:active {
+        transform: translateY(1px);
+    }
+
+    /* Card de resultado com animação */
+    .result-card {
+        margin-top: 1.8rem;
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 1.3rem;
+        padding: 1.2rem;
+        text-align: center;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(74, 222, 128, 0.2);
+        transition: all 0.3s;
+    }
+
+    .result-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #94a3b8;
+        margin-bottom: 6px;
+    }
+
+    .profit-value {
+        font-size: 2.4rem;
+        font-weight: 800;
+        transition: all 0.2s ease;
+        word-break: break-word;
+    }
+
+    .profit-value.positive {
+        color: #4ade80;
+        text-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
+    }
+
+    .profit-value.negative {
+        color: #f87171;
+        text-shadow: 0 0 6px rgba(248, 113, 113, 0.3);
+    }
+
+    .detail-stats {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.15);
+        font-size: 0.7rem;
+        color: #b9c7da;
+    }
+
+    .detail-stats span {
+        font-weight: 600;
+        color: #e2e8f0;
+    }
+
+    /* efeito de loading sutil */
+    @keyframes pulse {
+        0% { opacity: 0.6; }
+        100% { opacity: 1; }
+    }
+
+    .animate-pulse {
+        animation: pulse 0.4s ease-in-out;
+    }
+</style>
+</head>
+<body>
+
+<div class="glass-card">
+    <div class="marketplace-header">
+        <div class="logo-strip">
+            <div class="market-logo">
+                <span class="logo-icon">🟠</span> <span>Mercado Livre</span>
+            </div>
+            <div class="market-logo">
+                <span class="logo-icon">🛒</span> <span>Amazon</span>
+            </div>
+            <div class="market-logo">
+                <span class="logo-icon">⚡</span> <span>Shopee</span>
+            </div>
+            <div class="market-logo">
+                <span class="logo-icon">🔵</span> <span>Magalu</span>
+            </div>
+        </div>
+        <h1>
+            <span>💰 ProfitCalc</span> <span style="font-size: 1.2rem;">Pro</span>
+        </h1>
+        <div class="sub">Marketplace Profit Analyzer</div>
+    </div>
+
+    <!-- Campos de entrada -->
+    <div class="input-group">
+        <label><span>🏷️</span> Preço de Venda</label>
+        <div class="input-wrapper">
+            <span class="currency-symbol">R$</span>
+            <input type="number" id="precoVenda" placeholder="0,00" step="0.01" value="129.90">
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label><span>📦</span> Custo do Produto</label>
+        <div class="input-wrapper">
+            <span class="currency-symbol">R$</span>
+            <input type="number" id="custoProduto" placeholder="0,00" step="0.01" value="45.50">
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label><span>⚙️</span> Taxa do Marketplace</label>
+        <div class="input-wrapper">
+            <input type="number" id="taxa" placeholder="0" step="0.1" value="13">
+            <span class="percent-symbol">%</span>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label><span>🚚</span> Custo de Frete</label>
+        <div class="input-wrapper">
+            <span class="currency-symbol">R$</span>
+            <input type="number" id="frete" placeholder="0,00" step="0.01" value="18.90">
+        </div>
+    </div>
+
+    <button class="calc-btn" id="calcularBtn">
+        <span>✨</span> Calcular Lucro Líquido <span>📈</span>
+    </button>
+
+    <div class="result-card" id="resultado">
+        <div class="result-label">RESULTADO FINAL</div>
+        <div class="profit-value" id="profitVal">---</div>
+        <div class="detail-stats" id="detalhesExtra">
+            <span>💰 Taxa: R$ --</span>
+            <span>📊 Margem: --%</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Elementos do DOM
+    const precoInput = document.getElementById('precoVenda');
+    const custoInput = document.getElementById('custoProduto');
+    const taxaInput = document.getElementById('taxa');
+    const freteInput = document.getElementById('frete');
+    const calcularBtn = document.getElementById('calcularBtn');
+    const profitSpan = document.getElementById('profitVal');
+    const detalhesExtra = document.getElementById('detalhesExtra');
+
+    // Função principal de cálculo com animação
+    function calcularLucro() {
+        // Obter valores numéricos com validação
+        let preco = parseFloat(precoInput.value);
+        let custo = parseFloat(custoInput.value);
+        let taxaPercent = parseFloat(taxaInput.value);
+        let frete = parseFloat(freteInput.value);
+
+        // Sanitização: campos vazios ou NaN viram 0
+        if (isNaN(preco)) preco = 0;
+        if (isNaN(custo)) custo = 0;
+        if (isNaN(taxaPercent)) taxaPercent = 0;
+        if (isNaN(frete)) frete = 0;
+
+        // Cálculo do valor da taxa
+        let valorTaxa = preco * (taxaPercent / 100);
+        let lucro = preco - custo - valorTaxa - frete;
+
+        // Cálculo da margem sobre preço de venda (se preco > 0)
+        let margemPercentual = (preco > 0) ? (lucro / preco) * 100 : 0;
+
+        // Atualizar os textos com animação
+        const resultadoCard = document.querySelector('.result-card');
+        resultadoCard.classList.add('animate-pulse');
+        setTimeout(() => resultadoCard.classList.remove('animate-pulse'), 400);
+
+        // Exibir valor do lucro formatado
+        let formattedLucro = lucro.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let sinal = lucro >= 0 ? '+' : '';
+
+        // Definir classe e texto do profit
+        if (lucro >= 0) {
+            profitSpan.innerHTML = `+ R$ ${formattedLucro}`;
+            profitSpan.className = 'profit-value positive';
+        } else {
+            profitSpan.innerHTML = `- R$ ${Math.abs(lucro).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            profitSpan.className = 'profit-value negative';
+        }
+
+        // Mostrar detalhes adicionais: taxa calculada e margem
+        let taxaFormatada = valorTaxa.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let margemFormatada = margemPercentual.toFixed(1);
+        let corMargem = margemPercentual >= 0 ? '#4ade80' : '#f87171';
+        
+        detalhesExtra.innerHTML = `
+            <span>💰 Taxa: R$ ${taxaFormatada}</span>
+            <span style="color: ${corMargem};">📊 Margem: ${margemFormatada}%</span>
+        `;
+
+        // Disparar micro feedback visual no botão
+        calcularBtn.style.transform = 'scale(0.98)';
+        setTimeout(() => { calcularBtn.style.transform = ''; }, 120);
+    }
+
+    // Função para formatar automaticamente enquanto digita (melhoria UX)
+    function handleNumberInput(e) {
+        let val = e.target.value;
+        if (val === '') return;
+        let num = parseFloat(val);
+        if (!isNaN(num) && e.target.id !== 'taxa') {
+            // Apenas para exibição consistente, não forçamos a formatação para manter campo editável
+            // Mas podemos manter placeholder
+        }
+    }
+
+    // Adicionar listeners para melhor experiência
+    [precoInput, custoInput, taxaInput, freteInput].forEach(input => {
+        input.addEventListener('input', handleNumberInput);
+        input.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                calcularLucro();
+            }
+        });
+    });
+
+    // Adicionar evento ao botão
+    calcularBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        calcularLucro();
+    });
+
+    // Calcular automaticamente ao carregar a página com valores de exemplo reais
+    window.addEventListener('DOMContentLoaded', () => {
+        calcularLucro();
+        // Adicionar efeito sutil de foco nos campos
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(inp => {
+            inp.addEventListener('focus', function() {
+                this.parentElement.parentElement.style.transform = 'translateX(4px)';
+                setTimeout(() => {
+                    if (this.parentElement.parentElement) 
+                        this.parentElement.parentElement.style.transform = '';
+                }, 200);
+            });
+        });
+    });
+
+    // Suavizar validação de pontos decimais (melhoria profissional)
+    function setupMasks() {
+        // permite vírgula e converte para ponto no blur
+        const priceFields = ['precoVenda', 'custoProduto', 'frete'];
+        priceFields.forEach(id => {
+            const field = document.getElementById(id);
+            field.addEventListener('blur', function() {
+                let raw = this.value.replace(',', '.');
+                let number = parseFloat(raw);
+                if (!isNaN(number)) {
+                    this.value = number.toFixed(2);
+                } else if (this.value === '') {
+                    this.value = '0.00';
+                }
+            });
+        });
+
+        const taxaField = document.getElementById('taxa');
+        taxaField.addEventListener('blur', function() {
+            let val = parseFloat(this.value);
+            if (!isNaN(val)) {
+                this.value = val.toFixed(1);
+            } else if (this.value === '') {
+                this.value = '0.0';
+            }
+        });
+    }
+
+    setupMasks();
+
+    // Efeito extra: tooltip sutil nos logos (melhoria de branding)
+    const logos = document.querySelectorAll('.market-logo');
+    const tooltipTexts = {
+        'Mercado Livre': 'Taxas médias: 11% a 16%',
+        'Amazon': 'Comissão por categoria: 6% a 15%',
+        'Shopee': 'Comissão reduzida + frete',
+        'Magalu': 'Marketplace com taxas competitivas'
+    };
+    
+    logos.forEach(logo => {
+        let name = logo.innerText.trim();
+        logo.setAttribute('title', tooltipTexts[name] || 'Marketplace parceiro');
+        logo.style.cursor = 'help';
+    });
+</script>
+</body>
+</html>
